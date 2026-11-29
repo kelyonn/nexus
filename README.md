@@ -24,7 +24,7 @@
   <tr>
     <td><sub>INSTALL</sub><br><code>pip install nexus-gitops</code></td>
     <td><sub>PYTHON</sub><br><b>3.10+</b></td>
-    <td><sub>TESTS</sub><br><b>607, 99% core coverage</b></td>
+    <td><sub>TESTS</sub><br><b>617 unit + 11 on a real cluster, 99% core coverage</b></td>
     <td><sub>LICENSE</sub><br><b>Apache-2.0</b></td>
   </tr>
 </table>

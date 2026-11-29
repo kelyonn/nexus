@@ -19,8 +19,10 @@ from nexus_cli.core import output
 
 # --- validation patterns (PRD §9) ---
 _NAME_RE = re.compile(r"^[a-z0-9-]+$")
-# registry/image:tag — a path of name components, then a required :tag
-_IMAGE_RE = re.compile(r"^[\w.\-/]+:[\w.\-]+$")
+# [registry[:port]/]path:tag — an optional registry host with a port (e.g. a
+# local Kind registry at localhost:5000), a path of name components, then a
+# required :tag.
+_IMAGE_RE = re.compile(r"^(?:[\w.\-]+:\d+/)?[\w.\-/]+:[\w.\-]+$")
 _CPU_RE = re.compile(r"^(\d+m|\d+(\.\d+)?)$")
 _MEMORY_RE = re.compile(r"^\d+(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)?$")
 _HTTPS_GIT_RE = re.compile(r"^https://[\w.\-]+(:\d+)?/[\w.\-/]+?(\.git)?$")
