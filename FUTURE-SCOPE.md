@@ -4,8 +4,8 @@ Ideas that are real and worth doing eventually, deliberately not started
 yet — either because they're a bigger scope/architecture decision than they
 first look, because they carry more risk than the rest of this codebase
 currently does, or because building them now would be premature relative to
-where the project is (see `CLAUDE.md`'s "drop that for now, I need people to
-use this first" call on telemetry — same reasoning applies here).
+where the project is (the same "get people using it first" reasoning that
+kept telemetry out).
 
 Each entry below has enough context to pick up cold; none of them have any
 code started.
@@ -133,8 +133,8 @@ only if there's a concrete, recurring need for it — not as a default
 **Not currently justified.** Every function in `nexus_cli/core/kubectl.py`
 is stateless — takes explicit `namespace`/`name` params, shells out fresh
 via `subprocess` each call, holds no persistent connection or context to
-wrap in a class. `CLAUDE.md`'s own rule against premature abstraction
-applies directly here: introduce this only if/when there's a concrete,
+wrap in a class. The project's rule against premature abstraction applies
+directly here: introduce this only if/when there's a concrete,
 recurring pain point (e.g. genuinely needing to hold a long-lived
 `kubernetes` Python SDK client with connection state, not just kubectl
 subprocess calls) — not preemptively.

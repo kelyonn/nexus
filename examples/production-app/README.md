@@ -70,7 +70,7 @@ minikube image load taskflow-api:v1          # Minikube
 export TASKFLOW_API_TOKEN=dev-secret
 
 # 4. Deploy from a scratch directory, same pattern as the parent repo's
-#    own manual-testing recipe (CLAUDE.md) — keeps nexus's git-sync step
+#    own manual-testing recipe — keeps nexus's git-sync step
 #    (which does `git add k8s/ && git commit && git push`) away from any
 #    repo you actually care about.
 mkdir -p /tmp/taskflow-deploy && cd /tmp/taskflow-deploy

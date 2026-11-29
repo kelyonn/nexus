@@ -3,7 +3,7 @@
 176 tests, **99% coverage** on `nexus_cli/core/` (target was 80%+, PRD §18).
 Framework: `pytest` + `pytest-cov`. Everything mocks
 `kubectl`/`helm`/`git`/the `kubernetes` SDK/ArgoCD — no cluster needed to run
-these; see `tests/integration/` and `CLAUDE.md`'s "Testing this branch" for
+these; see `tests/integration/` for
 live verification against a real cluster.
 
 Covers:

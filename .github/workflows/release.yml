@@ -1,7 +1,7 @@
 name: Release
 
 # Triggered by pushing a `v*` tag (e.g. `v0.1.0`) — `git tag v0.1.0 && git push
-# origin v0.1.0`. Tagging and pushing are human-initiated (see CLAUDE.md); this
+# origin v0.1.0`. Tagging and pushing are done by hand; this
 # workflow only runs once that's actually done.
 #
 # Uses PyPI Trusted Publishing (OIDC) — no API token/secret stored in this
