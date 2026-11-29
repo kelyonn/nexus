@@ -1,0 +1,79 @@
+# nexus.yaml for examples/production-app — "taskflow-api".
+#
+# Unlike examples/flask-demo (a deliberately tiny single-endpoint app used as
+# the render golden-test fixture — see tests/unit/test_render.py — and left
+# alone so that test never has to move), this example exists to exercise
+# more of nexus's own schema at once: app.secrets, app.resources tuned to a
+# real workload, app.security hardening, metrics, multiple replicas (so
+# topologySpreadConstraints + the PodDisruptionBudget actually render), and
+# a multi-stage/non-root Docker image. See ./README.md for how to build the
+# image and run `nexus deploy` against it.
+
+app:
+  name: taskflow-api
+  # Built locally (README.md) and loaded into the cluster's image cache
+  # (`minikube image load` / `kind load docker-image`) rather than pushed to
+  # a registry — this is a local demo, not a published image. IfNotPresent
+  # below is what makes that work: with the schema default (Always), the
+  # kubelet re-checks the registry on every pod start regardless of what's
+  # already loaded locally and this exact image reference would 404.
+  image: taskflow-api:v1
+  port: 5050
+  healthPath: /healthz
+  stack: flask
+  replicas: 3
+  imagePullPolicy: IfNotPresent
+  env:
+    - name: VERSION
+      value: v1
+    - name: LOG_LEVEL
+      value: INFO
+    - name: WEB_CONCURRENCY
+      value: "2"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      # Sized for gunicorn.conf.py's WEB_CONCURRENCY=2 sync workers: two
+      # Flask worker processes plus the gunicorn arbiter comfortably fit in
+      # 256Mi at this app's size, and 250m keeps 3 replicas well inside a
+      # 2-core Minikube/Kind node.
+      cpu: 250m
+      memory: 256Mi
+  metricsPath: /metrics
+  # app.secrets: gates POST/PATCH/DELETE on /api/v1/tasks behind
+  # X-API-Token (app/api.py's require_api_token). The value is never written
+  # here — only the name of the env var nexus reads it from at deploy time
+  # (core/secrets.py in the parent repo). See README.md for setting
+  # TASKFLOW_API_TOKEN before `nexus deploy`.
+  secrets:
+    - name: API_TOKEN
+      valueEnv: TASKFLOW_API_TOKEN
+  security:
+    runAsNonRoot: true
+    # Matches the Dockerfile's `USER 10001` — same uid on both sides, see
+    # that file's closing comment.
+    runAsUser: 10001
+    # Left off deliberately, not an oversight: this app already makes zero
+    # filesystem writes in steady state (PYTHONDONTWRITEBYTECODE, no pid
+    # file, access/error logs to stdout — see gunicorn.conf.py), so it's a
+    # genuine candidate for readOnlyRootFilesystem. What stops it is
+    # gunicorn's own worker heartbeat file: every worker class opens one
+    # temp file per worker (`worker_tmp_dir`, defaults to the system temp
+    # dir) for the master process to detect a hung worker — and nexus's
+    # Deployment template has no volumes/volumeMounts support yet to give it
+    # a writable tmpfs to land in. Turning this on today would fail every
+    # pod at startup. Worth revisiting once nexus's schema grows an
+    # `emptyDir`-at-/tmp option.
+    readOnlyRootFilesystem: false
+
+platform:
+  repoURL: https://github.com/kelyonn/nexus.git
+  branch: main
+  monitoring: true
+  # Off by default so a first `nexus deploy` here stays focused on the app
+  # itself. Flip to true and run `nexus chaos run` separately once the app
+  # is up to see Chaos Mesh kill a pod and watch the PodDisruptionBudget +
+  # topologySpreadConstraints (replicas: 3 above) keep it available.
+  chaos: false
